@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Flappy Bird Saga | 50 Level + Map Variasi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0f2027, #203a43, #2c5364);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Poppins', 'Segoe UI', 'Courier New', monospace;
+            padding: 16px;
+            touch-action: manipulation;
+        }
+
+        /* Main App Container */
+        .app-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        /* Canvas Game */
+        .game-canvas-wrapper {
+            border-radius: 32px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.5), inset 0 0 0 2px rgba(255,245,180,0.3);
+            background: #000;
+            line-height: 0;
+        }
+        canvas {
+            width: 100%;
+            height: auto;
+            border-radius: 28px;
+            display: block;
+            cursor: pointer;
+            background-color: #4ec0ca;
+        }
+
+        /* Panel Tombol + Info */
+        .game-dashboard {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            background: rgba(10, 25, 35, 0.8);
+            backdrop-filter: blur(12px);
+            padding: 12px 18px;
+            border-radius: 80px;
+            border: 1px solid #ffd966;
+            width: 100%;
+        }
+        .dashboard-item {
+            background: #1e2a32;
+            padding: 6px 16px;
+            border-radius: 40px;
+            color: #f9e0a0;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+        button {
+            background: #ffcc33;
+            border: none;
+            font-family: 'Poppins', monospace;
+            font-weight: bold;
+            font-size: 0.9rem;
+            padding: 6px 20px;
+            border-radius: 60px;
+            color: #1f2a2e;
+            cursor: pointer;
+            transition: 0.1s linear;
+            box-shadow: 0 4px 0 #b47c00;
+            letter-spacing: 0.5px;
+        }
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #b47c00;
+        }
+        .credit-footer {
+            margin-top: 24px;
+            font-size: 0.8rem;
+            color: #c0dfe8;
+            text-align: center;
+            background: rgba(0,0,0,0.4);
+            padding: 6px 20px;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+            font-weight: 500;
+        }
+
+        /* ========== HALAMAN UTAMA (MAIN MENU) ========== */
+        .main-menu-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 10%, #0a2f2f, #031013);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+            transition: all 0.3s ease;
+            font-family: 'Poppins', monospace;
+        }
+        .menu-card {
+            background: rgba(20, 40, 45, 0.95);
+            backdrop-filter: blur(16px);
+            border-radius: 64px;
+            padding: 32px 24px;
+            width: 85%;
+            max-width: 400px;
+            text-align: center;
+            border: 2px solid #ffcf4a;
+            box-shadow: 0 30px 40px black;
+            animation: floatGlow 2s infinite alternate;
+        }
+        @keyframes floatGlow {
+            0% { box-shadow: 0 10px 30px rgba(0,0,0,0.5); border-color: #ffcf4a; }
+            100% { box-shadow: 0 30px 50px rgba(255,200,50,0.3); border-color: #ffea8a; }
+        }
+        .menu-card h1 {
+            font-size: 2.8rem;
+            color: #ffdd77;
+            text-shadow: 4px 4px 0 #aa6f20;
+            letter-spacing: 2px;
+        }
+        .menu-card p {
+            color: #e6f7ff;
+            margin: 15px 0;
+        }
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin: 30px 0 20px;
+        }
+        .menu-btn {
+            background: #f5b642;
+            font-size: 1.3rem;
+            padding: 12px;
+            border-radius: 60px;
+            font-weight: bold;
+            transition: 0.1s;
+        }
+        .menu-btn.secondary {
+            background: #3b7a7a;
+            box-shadow: 0 4px 0 #1d4f4f;
+            color: white;
+        }
+        .close-menu {
+            background: #b3382c;
+            color: white;
+            box-shadow: 0 4px 0 #681f17;
+            margin-top: 8px;
+        }
+
+        /* ========== HALAMAN PILIH LEVEL (DENGAN MAP THEME) ========== */
+        .level-select-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.88);
+            backdrop-filter: blur(12px);
+            z-index: 1800;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Poppins', monospace;
+        }
+        .level-container {
+            background: #1f3e42e6;
+            width: 92%;
+            max-width: 850px;
+            max-height: 85vh;
+            border-radius: 56px;
+            padding: 20px;
+            border: 2px solid gold;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px black;
+        }
+        .level-header {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffecb3;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+        }
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(75px, 85px));
+            gap: 14px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .level-card-btn {
+            background: #2d5f68;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 12px 0;
+            border-radius: 40px;
+            text-align: center;
+            box-shadow: 0 5px 0 #154e55;
+            transition: 0.05s linear;
+            cursor: pointer;
+        }
+        .level-card-btn.locked {
+            background: #5a5a47;
+            box-shadow: 0 5px 0 #3a3a2a;
+            color: #bcbc94;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        .level-card-btn.unlocked {
+            background: #ffaa33;
+            color: #1f2f2f;
+            box-shadow: 0 5px 0 #b4621a;
+        }
+        .level-card-btn.current {
+            background: #f5e56b;
+            border: 3px solid white;
+            box-shadow: 0 5px 0 #b8860b;
+            transform: scale(1.02);
+        }
+        .map-badge {
+            background: #00000066;
+            border-radius: 30px;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+        }
+        .close-level {
+            background: #c2412c;
+            color: white;
+            margin-top: 10px;
+            padding: 8px 24px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        /* scroll */
+        .level-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .level-container::-webkit-scrollbar-track {
+            background: #0f2c2c;
+            border-radius: 10px;
+        }
+        .level-container::-webkit-scrollbar-thumb {
+            background: #ffc857;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 500px) {
+            .dashboard-item { font-size: 0.7rem; padding: 4px 12px;}
+            button { font-size: 0.75rem; padding: 5px 12px;}
+            .menu-card h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-wrapper">
+    <div class="game-canvas-wrapper">
+        <canvas id="gameCanvas" width="360" height="640"></canvas>
+    </div>
+    <div class="game-dashboard">
+        <div class="dashboard-item">🌟 LVL <span id="levelDisplay">1</span></div>
+        <div class="dashboard-item">🎯 <span id="scoreDisplay">0</span> / <span id="targetDisplay">3</span></div>
+        <button id="homeBtn">🏠 UTAMA</button>
+        <button id="openLevelsBtn">🗺️ LEVEL & MAP</button>
+    </div>
+    <div class="credit-footer">✨ Created by Shiro ✨ | Flappy 50 Levels</div>
+</div>
+
+<script>
+    (function(){
+        // ---------- CANVAS ----------
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = 360, H = 640;
+        
+        // --- GAME PHYSICS ---
+        const GRAVITY = 0.2;
+        const JUMP_POWER = -4.7;
+        const BIRD_RADIUS = 13;
+        const PIPE_W = 52;
+        const PIPE_GAP = 130;
+        const PIPE_SPACING = 210;
+        const BASE_SPEED = 2.1;
+        
+        // GLOBAL STATE
+        let currentLevel = 1;            // 1-50
+        let levelUnlocked = 1;
+        let levelCompleted = new Array(51).fill(false);
+        let score = 0;
+        let targetScore = 3;
+        let gameState = "START"; // START, PLAYING, GAMEOVER, LEVEL_COMPLETE
+        
+        // Bird & pipes
+        let bird = { y: H/2, vy: 0 };
+        let pipes = [];
+        
+        // ---------- THEME / MAP VARIASI ----------
+        // Setiap level punya tema map berdasarkan rentang (biar interaktif & menarik)
+        // Map style : background gradient, warna pipa, aksen
+        function getMapTheme(level){
+            if(level <= 10) return { name: "🌿 Hutan Hijau", skyTop: "#65c97a", skyBottom: "#238f4b", pipeBody: "#2f6b2f", pipeAccent: "#d9a13b", ground: "#6b4c3b" };
+            if(level <= 20) return { name: "🏜️ Gurun Pasir", skyTop: "#e8c38f", skyBottom: "#c28b5b", pipeBody: "#b87c4a", pipeAccent: "#e0b05c", ground: "#b67b3e" };
+            if(level <= 30) return { name: "❄️ Kutub Es", skyTop: "#aae0fa", skyBottom: "#6ec8e0", pipeBody: "#69b0cc", pipeAccent: "#f0f0ff", ground: "#c3dee8" };
+            if(level <= 40) return { name: "🌙 Malam Sakral", skyTop: "#1e2a5e", skyBottom: "#0e1a3a", pipeBody: "#3a517a", pipeAccent: "#ffcd94", ground: "#392e2a" };
+            return { name: "🔥 Magma Volcano", skyTop: "#bc4e2c", skyBottom: "#631d12", pipeBody: "#8b3c2a", pipeAccent: "#ffab5c", ground: "#4f261c" };
+        }
+        
+        function getPipeSpeedForLevel(level){ return Math.min(BASE_SPEED + (level-1)*0.045, 4.9); }
+        function getTargetScoreForLevel(level){ return level + 2; } // level1=3, level50=52
+        
+        // Helper random Y pipa
+        function getRandomPipeY(){
+            const minGapTop = 65;
+            const maxGapTop = H - PIPE_GAP - 70;
+            return Math.floor(Math.random() * (maxGapTop - minGapTop + 1) + minGapTop);
+        }
+        
+        function generateInitialPipes(){
+            pipes = [];
+            let startX = W + 70;
+            for(let i=0; i<4; i++){
+                pipes.push({ x: startX + i * PIPE_SPACING, y: getRandomPipeY(), w: PIPE_W, gap: PIPE_GAP, passed: false });
+            }
+        }
+        
+        function addNewPipe(){
+            let lastX = pipes[pipes.length-1].x;
+            pipes.push({ x: lastX + PIPE_SPACING, y: getRandomPipeY(), w: PIPE_W, gap: PIPE_GAP, passed: false });
+        }
+        
+        // reset game untuk level tertentu
+        function resetGameForLevel(level){
+            currentLevel = Math.min(level, 50);
+            targetScore = getTargetScoreForLevel(currentLevel);
+            score = 0;
+            bird.y = H/2;
+            bird.vy = 0;
+            gameState = "START";
+            generateInitialPipes();
+            updateUI();
+        }
+        
+        function updateUI(){
+            document.getElementById('levelDisplay').innerText = currentLevel;
+            document.getElementById('scoreDisplay').innerText = score;
+            document.getElementById('targetDisplay').innerText = targetScore;
+        }
+        
+        // Collision
+        function collideCircleRect(circle, rect){
+            let closestX = Math.max(rect.x, Math.min(circle.x, rect.x + rect.w));
+            let closestY = Math.max(rect.y, Math.min(circle.y, rect.y + rect.h));
+            let dx = circle.x - closestX, dy = circle.y - closestY;
+            return (dx*dx + dy*dy) < circle.r * circle.r;
+        }
+        
+        function gameOver(){
+            gameState = "GAMEOVER";
+            updateUI();
+        }
+        
+        function jump(){
+            if(gameState === "PLAYING"){
+                bird.vy = JUMP_POWER;
+            } else if(gameState === "START"){
+                gameState = "PLAYING";
+                bird.vy = JUMP_POWER;
+            } else if(gameState === "GAMEOVER"){
+                resetGameForLevel(currentLevel);
+            } else if(gameState === "LEVEL_COMPLETE"){
+                nextLevel();
+            }
+        }
+        
+        function nextLevel(){
+            if(currentLevel < 50){
+                levelCompleted[currentLevel] = true;
+                let nextLvl = currentLevel + 1;
+                if(nextLvl > levelUnlocked) levelUnlocked = nextLvl;
+                saveProgress();
+                currentLevel = nextLvl;
+                targetScore = getTargetScoreForLevel(currentLevel);
+                resetGameForLevel(currentLevel);
+            } else {
+                // Sudah level 50 menang
+                levelCompleted[50] = true;
+                saveProgress();
+                alert("🏆 SELAMAT! Kamu menyelesaikan 50 level! Luar biasa! 🏆\n- Created by Shiro");
+                resetGameForLevel(50);
+                gameState = "START";
+                updateUI();
+            }
+        }
+        
+        // Update game logic
+        function updateGame(){
+            if(gameState !== "PLAYING") return;
+            bird.vy += GRAVITY;
+            bird.y += bird.vy;
+            if(bird.y - BIRD_RADIUS <= 0) { bird.y = BIRD_RADIUS; bird.vy = 0; if(bird.y <= 2) gameOver(); }
+            if(bird.y + BIRD_RADIUS >= H) { gameOver(); return; }
+            
+            let spd = getPipeSpeedForLevel(currentLevel);
+            const birdX = 70;
+            const birdCircle = { x: birdX, y: bird.y, r: BIRD_RADIUS };
+            
+            for(let i=0; i<pipes.length; i++){
+                let p = pipes[i];
+                p.x -= spd;
+                let topRect = { x: p.x, y: 0, w: PIPE_W, h: p.y };
+                let bottomRect = { x: p.x, y: p.y + PIPE_GAP, w: PIPE_W, h: H - (p.y + PIPE_GAP) };
+                if(collideCircleRect(birdCircle, topRect) || collideCircleRect(birdCircle, bottomRect)){
+                    gameOver(); return;
+                }
+                if(!p.passed && p.x + PIPE_W < birdX){
+                    p.passed = true;
+                    score++;
+                    updateUI();
+                    if(score >= targetScore){
+                        levelCompleted[currentLevel] = true;
+                        if(currentLevel + 1 <= 50 && currentLevel+1 > levelUnlocked) levelUnlocked = currentLevel+1;
+                        saveProgress();
+                        gameState = "LEVEL_COMPLETE";
+                        updateUI();
+                        return;
+                    }
+                }
+            }
+            while(pipes.length && pipes[0].x + PIPE_W < 0) pipes.shift();
+            if(pipes.length === 0 || pipes[pipes.length-1].x <= W - PIPE_SPACING + 60) addNewPipe();
+        }
+        
+        // ---------- GAMBAR DENGAN TEMA MAP DINAMIS ----------
+        function draw(){
+            const theme = getMapTheme(currentLevel);
+            // Sky gradien
+            let grad = ctx.createLinearGradient(0, 0, 0, H);
+            grad.addColorStop(0, theme.skyTop);
+            grad.addColorStop(1, theme.skyBottom);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+            // Awan dekoratif
+            ctx.fillStyle = "#ffffffaa";
+            ctx.shadowBlur = 0;
+            ctx.beginPath(); ctx.ellipse(50, 60, 35, 28, 0, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(280, 100, 45, 32, 0, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(200, 180, 40, 30, 0, 0, Math.PI*2); ctx.fill();
+            // Pipa dengan tema map
+            for(let p of pipes){
+                ctx.fillStyle = theme.pipeBody;
+                ctx.fillRect(p.x, 0, PIPE_W, p.y);
+                ctx.fillStyle = theme.pipeAccent;
+                ctx.fillRect(p.x-4, p.y-28, PIPE_W+8, 28);
+                ctx.fillStyle = theme.pipeBody;
+                ctx.fillRect(p.x, p.y+PIPE_GAP, PIPE_W, H - (p.y+PIPE_GAP));
+                ctx.fillStyle = theme.pipeAccent;
+                ctx.fillRect(p.x-4, p.y+PIPE_GAP, PIPE_W+8, 28);
+                // tambahan hias
+                ctx.fillStyle = "#e0b870";
+                ctx.fillRect(p.x+8, p.y-15, 8, 15);
+                ctx.fillRect(p.x+8, p.y+PIPE_GAP+2, 8, 15);
+            }
+            // Bird dengan variasi topi kecil tergantung map
+            ctx.fillStyle = "#f5d742";
+            ctx.beginPath();
+            ctx.arc(70, bird.y, BIRD_RADIUS, 0, Math.PI*2);
+            ctx.fill();
+            ctx.fillStyle = "#000000";
+            ctx.beginPath(); ctx.arc(70+5, bird.y-3, 3, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = "#ff8c42";
+            ctx.beginPath(); ctx.moveTo(70+12, bird.y); ctx.lineTo(70+20, bird.y-3); ctx.lineTo(70+20, bird.y+3); ctx.fill();
+            // Mata tambahan
+            ctx.fillStyle = "white"; ctx.beginPath(); ctx.arc(70+4, bird.y-5, 1.2, 0, Math.PI*2); ctx.fill();
+            
+            // Ground tema
+            ctx.fillStyle = theme.ground;
+            ctx.fillRect(0, H-28, W, 28);
+            ctx.fillStyle = "#c9a87b";
+            ctx.fillRect(0, H-32, W, 6);
+            
+            // Info Teks Status
+            ctx.font = "bold 18px 'Poppins'";
+            ctx.fillStyle = "#fff9e0";
+            ctx.shadowColor = "black";
+            if(gameState === "START"){
+                ctx.fillText("⬆️ TAP TO FLY", W/2-70, 90);
+                ctx.font = "12px monospace";
+                ctx.fillStyle = "#ffffbb";
+                ctx.fillText(`MAP: ${theme.name}  |  Goal: ${targetScore}`, W/2-100, 140);
+            } else if(gameState === "GAMEOVER"){
+                ctx.fillStyle = "#c0392b";
+                ctx.fillText("GAME OVER", W/2-70, 100);
+                ctx.font = "12px monospace";
+                ctx.fillStyle = "#f0e6a0";
+                ctx.fillText("Tap / Spasi untuk restart", W/2-85, 170);
+            } else if(gameState === "LEVEL_COMPLETE"){
+                ctx.fillStyle = "#FFD966";
+                ctx.fillText("✨ LEVEL CLEAR! ✨", W/2-85, 90);
+                ctx.font = "12px monospace";
+                ctx.fillStyle = "#FCF5E6";
+                ctx.fillText("Tap untuk level berikutnya", W/2-90, 150);
+            }
+            ctx.shadowBlur = 0;
+            ctx.font = "bold 14px monospace";
+            ctx.fillStyle = "#ffffffcc";
+            ctx.fillText(theme.name, 12, 30);
+        }
+        
+        // ---------- PROGRESS LOCALSTORAGE ----------
+        function saveProgress(){
+            localStorage.setItem('flappy_unlocked50', levelUnlocked);
+            let comp = [];
+            for(let i=1;i<=50;i++) if(levelCompleted[i]) comp.push(i);
+            localStorage.setItem('flappy_completed50', JSON.stringify(comp));
+        }
+        function loadProgress(){
+            let savedUnlock = localStorage.getItem('flappy_unlocked50');
+            if(savedUnlock) levelUnlocked = parseInt(savedUnlock);
+            if(levelUnlocked<1) levelUnlocked=1;
+            let savedComp = localStorage.getItem('flappy_completed50');
+            if(savedComp){
+                let arr = JSON.parse(savedComp);
+                arr.forEach(l=>{ if(l>=1&&l<=50) levelCompleted[l]=true; });
+            }
+            levelCompleted[1] = levelCompleted[1] || false;
+            if(levelUnlocked<1) levelUnlocked=1;
+        }
+        
+        // ----- HALAMAN UTAMA DAN LEVEL SELECT INTERAKTIF -----
+        // Main Menu Screen
+        const mainMenuDiv = document.createElement('div');
+        mainMenuDiv.className = 'main-menu-screen';
+        mainMenuDiv.innerHTML = `
+            <div class="menu-card">
+                <h1>🐦 FLAPPY BIRD</h1>
+                <p>50 Level Challenge • Berbagai Tema Map</p>
+                <div class="menu-buttons">
+                    <button class="menu-btn" id="startGameBtn">▶️ MULAI BERMAIN</button>
+                    <button class="menu-btn secondary" id="openLevelFromMenu">🗺️ PILIH LEVEL & MAP</button>
+                    <button class="menu-btn close-menu" id="closeMainMenu">✖️ TUTUP</button>
+                </div>
+                <div class="credit-footer" style="background: none; margin-top:10px;">✨ Created by Shiro ✨</div>
+            </div>
+        `;
+        document.body.appendChild(mainMenuDiv);
+        
+        // Level Select Screen (dengan map preview visual)
+        const levelSelectDiv = document.createElement('div');
+        levelSelectDiv.className = 'level-select-screen';
+        levelSelectDiv.style.display = 'none';
+        document.body.appendChild(levelSelectDiv);
+        
+        function buildLevelSelector(){
+            levelSelectDiv.innerHTML = '';
+            const container = document.createElement('div');
+            container.className = 'level-container';
+            const header = document.createElement('div');
+            header.className = 'level-header';
+            header.innerHTML = `<span>🎮 Pilih Level (1-50) 🎮</span><span class="map-badge">🏞️ Map berubah otomatis per 10 level</span>`;
+            container.appendChild(header);
+            const grid = document.createElement('div');
+            grid.className = 'level-grid';
+            for(let i=1;i<=50;i++){
+                const btn = document.createElement('div');
+                btn.className = 'level-card-btn';
+                const themeMap = getMapTheme(i);
+                btn.innerText = `${i}\n${themeMap.name.substring(0,2)}`;
+                if(i <= levelUnlocked){
+                    btn.classList.add('unlocked');
+                    if(i === currentLevel) btn.classList.add('current');
+                    btn.addEventListener('click', (function(lvl){
+                        return function(){
+                            currentLevel = lvl;
+                            targetScore = getTargetScoreForLevel(currentLevel);
+                            resetGameForLevel(currentLevel);
+                            gameState = "START";
+                            updateUI();
+                            closeLevelScreen();
+                        };
+                    })(i));
+                } else {
+                    btn.classList.add('locked');
+                    btn.innerText = `${i}\n🔒`;
+                }
+                grid.appendChild(btn);
+            }
+            container.appendChild(grid);
+            const closeBtn = document.createElement('button');
+            closeBtn.innerText = 'TUTUP';
+            closeBtn.className = 'close-level';
+            closeBtn.addEventListener('click', closeLevelScreen);
+            container.appendChild(closeBtn);
+            levelSelectDiv.appendChild(container);
+        }
+        
+        function showMainMenu(){
+            mainMenuDiv.style.display = 'flex';
+        }
+        function hideMainMenu(){
+            mainMenuDiv.style.display = 'none';
+        }
+        function showLevelScreen(){
+            buildLevelSelector();
+            levelSelectDiv.style.display = 'flex';
+        }
+        function closeLevelScreen(){
+            levelSelectDiv.style.display = 'none';
+        }
+        
+        // Event Handlers
+        function onJumpHandler(e){
+            if(e.type === 'keydown'){
+                if(e.code === 'Space' || e.code === 'ArrowUp'){
+                    e.preventDefault();
+                    jump();
+                }
+            } else {
+                e.preventDefault();
+                jump();
+            }
+        }
+        
+        function initEvents(){
+            canvas.addEventListener('click', (e)=>{ e.preventDefault(); jump(); });
+            canvas.addEventListener('touchstart', (e)=>{ e.preventDefault(); jump(); });
+            window.addEventListener('keydown', onJumpHandler);
+            document.getElementById('homeBtn').addEventListener('click', ()=>{
+                showMainMenu();
+            });
+            document.getElementById('openLevelsBtn').addEventListener('click', ()=>{
+                showLevelScreen();
+            });
+            document.getElementById('startGameBtn')?.addEventListener('click', ()=>{
+                hideMainMenu();
+                resetGameForLevel(currentLevel);
+                gameState = "START";
+                updateUI();
+            });
+            document.getElementById('openLevelFromMenu')?.addEventListener('click', ()=>{
+                hideMainMenu();
+                showLevelScreen();
+            });
+            document.getElementById('closeMainMenu')?.addEventListener('click', ()=>{
+                hideMainMenu();
+            });
+        }
+        
+        // Animation Loop
+        function gameLoop(){
+            updateGame();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // INISIALISASI
+        function init(){
+            loadProgress();
+            if(levelUnlocked < 1) levelUnlocked = 1;
+            currentLevel = Math.min(currentLevel, levelUnlocked);
+            if(currentLevel<1) currentLevel=1;
+            targetScore = getTargetScoreForLevel(currentLevel);
+            resetGameForLevel(currentLevel);
+            initEvents();
+            gameLoop();
+            // tampilkan main menu saat mulai
+            showMainMenu();
+        }
+        init();
+    })();
+</script>
+</body>
+</html>
